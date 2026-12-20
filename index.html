@@ -208,7 +208,7 @@ input[type=range]{accent-color:var(--mint);padding:0;border:0;background:none}
   </div>
   <aside class="card" id="sugPanel">
    <h3>Ideen von Claude</h3>
-   <p class="muted">Claude schaut auf deine Ziele und die letzten Wochen und schlägt dir ein paar leichte, machbare Schritte vor. Du nimmst nur, was sich gut anfühlt.</p>
+   <p class="muted">Claude schaut auf deine Ziele und die letzten Wochen und schlägt dir ein paar positive, machbare Wochen-Challenges vor. Du nimmst nur, was sich gut anfühlt.</p>
    <button class="glow" id="sugBtn">Ideen holen</button>
    <div id="sugOut"></div>
   </aside>
@@ -272,7 +272,7 @@ input[type=range]{accent-color:var(--mint);padding:0;border:0;background:none}
   </form>
   <div id="gLogs"></div>
   <h3>Weg mit Claude planen</h3>
-  <p class="muted">Claude zerlegt dein Ziel in sanft ansteigende Etappen mit Puffer-Wochen. Du wählst aus, was zu dir passt.</p>
+  <p class="muted">Claude zerlegt dein Ziel in sanft ansteigende, positive Challenges mit Puffer-Wochen. Du wählst aus, was zu dir passt.</p>
   <div class="row"><button class="glow" id="planBtn">Weg vorschlagen</button></div>
   <div id="planOut"></div>
   <h3>Deine Etappen</h3>
@@ -536,10 +536,10 @@ Ziele (JSON): ${JSON.stringify(ctxGoals())}
 Die letzten Wochen: ${JSON.stringify(ctxWeeks(sel,4))}
 Schon geplant diese Woche: ${JSON.stringify(itemsOf(sel).map(x=>({ziel:goalName(x.goalId),titel:x.title})))}
 Aus dem letzten Rückblick: ${JSON.stringify(lastRev?{ausprobieren:lastRev.next,herausfordernd:lastRev.block,stimmung:lastRev.mood?MOODS[lastRev.mood-1]:null}:null)}
-Schlage 3 bis 5 kleine, konkrete Schritte für genau diese Woche vor. Mische Schritte, höchstens einen Meilenstein und eine spielerische Challenge, die Spaß macht statt zu stressen. Wenn in den Vorwochen viel liegen geblieben ist oder die Stimmung zäh war, schlage bewusst weniger und leichtere Schritte vor. Mindestens ein Schritt soll in unter 20 Minuten machbar sein. Wiederhole nichts, was schon geplant ist.
-Antworte nur mit JSON: {"vorschlaege":[{"goalId":"<id aus der Liste>","titel":"max. 80 Zeichen, einladend formuliert","art":"task|milestone|challenge","warum":"ein ermutigender Satz"}]}`;
+Schlage 3 bis 5 positive Wochen-Challenges für genau diese Woche vor. Jede Challenge ist eine einladende, spielerische Herausforderung, die Lust macht und Freude bringt, nie eine Pflicht. Formuliere sie positiv und aktiv, gern mit einem kleinen Augenzwinkern, z. B. "Challenge: 3 Abende, an denen ..." oder "Entdecke diese Woche ...". Keine Verneinungen, nichts, das nach Verzicht oder Kontrolle klingt. Jede ist konkret und in einer normalen Woche gut schaffbar, mindestens eine in unter 20 Minuten. Wenn in den Vorwochen viel offen blieb oder die Stimmung zäh war, schlage bewusst weniger und leichtere Challenges vor. Wiederhole nichts, was schon geplant ist.
+Antworte nur mit JSON: {"vorschlaege":[{"goalId":"<id aus der Liste>","titel":"max. 80 Zeichen, als positive Challenge formuliert","warum":"ein ermutigender Satz, was daran Freude macht"}]}`;
  try{const r=await sample.json(prompt,{modelTier:'default'});
-  sugs=(r?.vorschlaege||[]).filter(s=>s&&s.titel).map(s=>({goalId:S.goals[s.goalId]?s.goalId:'',title:String(s.titel).slice(0,140),kind:KIND[s.art]?s.art:'task',why:String(s.warum||'').slice(0,200)}));drawSugs();
+  sugs=(r?.vorschlaege||[]).filter(s=>s&&s.titel).map(s=>({goalId:S.goals[s.goalId]?s.goalId:'',title:String(s.titel).slice(0,140),kind:'challenge',why:String(s.warum||'').slice(0,200)}));drawSugs();
  }catch(e){$('sugOut').innerHTML=`<p class="muted">${errMsg(e)}</p>`}
  busy(b,false,'Neue Ideen holen');
 };
@@ -559,10 +559,10 @@ ${TONE}
 Ziel: ${JSON.stringify({ziel:g.title,warum:g.why,bereich:g.area,woran_merke_ich_es:g.metric,gefuehlter_stand:(g.progress||0)+'%'})}
 Zeitraum: Kalenderwoche ${start} bis ${end}.
 Bereits geplante Etappen: ${JSON.stringify(itemsArr().filter(x=>x.goalId===id).map(x=>({woche:x.week,titel:x.title,geschafft:!!x.done})))}
-Zerlege das Ziel in einen Weg aus 8 bis 12 Etappen: Meilensteine mit einem klaren, schönen Ergebnis, dazwischen ein paar spielerische Challenges. Steigere sanft, lass bewusst Puffer- und Erholungswochen frei, und setze den letzten Meilenstein auf das Zieldatum. Jede Etappe passt bequem in eine Woche.
-Antworte nur mit JSON: {"etappen":[{"woche":"YYYY-Www","titel":"max. 80 Zeichen, einladend","art":"milestone|challenge","warum":"ein ermutigender Satz"}]}`;
+Zerlege das Ziel in einen Weg aus 8 bis 12 positiven Challenges. Jede Challenge ist eine einladende, spielerische Herausforderung mit einem schönen, greifbaren Ergebnis, positiv und aktiv formuliert, ohne Verneinungen oder Pflicht-Ton. Steigere sanft, lass bewusst Puffer- und Erholungswochen frei, und setze den letzten Meilenstein auf das Zieldatum. Jede Etappe passt bequem in eine Woche.
+Antworte nur mit JSON: {"etappen":[{"woche":"YYYY-Www","titel":"max. 80 Zeichen, als positive Challenge formuliert","warum":"ein ermutigender Satz, was daran Freude macht"}]}`;
  try{const r=await sample.json(prompt,{modelTier:'complex'});
-  plan=(r?.etappen||[]).filter(s=>s&&s.titel&&/^\d{4}-W\d{2}$/.test(s.woche)).map(s=>({week:s.woche,title:String(s.titel).slice(0,140),kind:s.art==='challenge'?'challenge':'milestone',why:String(s.warum||'').slice(0,200),on:true}));drawPlan();
+  plan=(r?.etappen||[]).filter(s=>s&&s.titel&&/^\d{4}-W\d{2}$/.test(s.woche)).map(s=>({week:s.woche,title:String(s.titel).slice(0,140),kind:'challenge',why:String(s.warum||'').slice(0,200),on:true}));drawPlan();
  }catch(e){$('planOut').innerHTML=`<p class="muted">${errMsg(e)}</p>`}
  busy(b,false,'Anderen Weg vorschlagen');
 };
